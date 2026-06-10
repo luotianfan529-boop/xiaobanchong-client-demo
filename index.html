@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小伴宠交互演示</title>
+  <style>
+    :root {
+      --page: #f8f5ef;
+      --card: #ffffff;
+      --ink: #26242a;
+      --muted: #77717c;
+      --line: #e9e1d8;
+      --coral: #ff7568;
+      --teal: #26b7b2;
+      --yellow: #f7b733;
+      --blue: #67aeea;
+      --mint: #e9f8f2;
+      --peach: #fff0ea;
+      --sky: #eaf6ff;
+      --cream: #fff8e8;
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      background: #ebe7df;
+      color: var(--ink);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .stage {
+      width: min(100vw, 430px);
+      min-height: 100vh;
+      padding: 18px 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .phone {
+      width: min(390px, calc(100vw - 18px));
+      height: min(844px, calc(100vh - 24px));
+      min-height: 680px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      background: var(--page);
+      border: 1px solid #d8d0c7;
+      border-radius: 28px;
+      box-shadow: 0 18px 48px rgb(46 40 33 / 18%);
+    }
+
+    .topbar {
+      padding: 20px 18px 12px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .title-row h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .title-row p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .pill-button {
+      margin-left: auto;
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: var(--peach);
+      color: var(--coral);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast-line {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid #f0dfae;
+      border-radius: 8px;
+      background: var(--cream);
+      color: #5c4533;
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    main {
+      overflow: auto;
+      padding: 0 16px 16px;
+      scrollbar-width: none;
+    }
+
+    main::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .card {
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+    }
+
+    .hero {
+      background: #fffdfc;
+    }
+
+    .hero-main {
+      display: grid;
+      grid-template-columns: 1fr 138px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .mood {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--mint);
+      color: var(--teal);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .score {
+      margin-top: 16px;
+      color: var(--coral);
+      font-size: 50px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .caption {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .next {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .pet {
+      width: 138px;
+      height: 138px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: var(--cream);
+    }
+
+    .small-stats,
+    .metric-row,
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .metric-row,
+    .actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .actions {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .small-stat,
+    .metric,
+    .action {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffcf8;
+      padding: 10px;
+    }
+
+    .small-stat span,
+    .metric span,
+    .action span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.2;
+    }
+
+    .small-stat strong,
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric strong {
+      font-size: 17px;
+    }
+
+    .action {
+      height: 82px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .action strong {
+      display: block;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .action.feed { background: var(--peach); color: var(--coral); }
+    .action.pat { background: var(--mint); color: var(--teal); }
+    .action.chat { background: var(--sky); color: var(--blue); }
+    .action.note { background: var(--cream); color: var(--yellow); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2 {
+      flex: 1;
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .section-head button,
+    .section-head span {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+      padding-bottom: 4px;
+    }
+
+    .mark {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid currentColor;
+      border-radius: 8px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+
+    .row-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-text strong {
+      display: block;
+      overflow: hidden;
+      font-size: 16px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-text span {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 13px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .done-btn,
+    .primary {
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      padding: 0 12px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .done-btn[disabled] {
+      background: #f1ece6;
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .primary {
+      width: 100%;
+      height: 44px;
+      margin-top: 12px;
+      font-size: 15px;
+    }
+
+    .food-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .tag {
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: var(--cream);
+      color: #c16b00;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .field {
+      width: 100%;
+      height: 44px;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 12px;
+      background: #fffcf8;
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: var(--teal);
+    }
+
+    .progress {
+      height: 8px;
+      margin-top: 7px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #f1ece6;
+    }
+
+    .progress i {
+      display: block;
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--tone);
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stage-chip,
+    .device-btn {
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffcf8;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .stage-chip.active {
+      border-color: var(--coral);
+      background: var(--coral);
+      color: #fff;
+    }
+
+    .pet-status {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .pet-status img {
+      width: 118px;
+      height: 118px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .barline {
+      margin-top: 9px;
+    }
+
+    .barline .label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .log {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .log:last-child {
+      border-bottom: 0;
+      padding-bottom: 4px;
+    }
+
+    .log strong {
+      display: block;
+      color: var(--teal);
+      font-size: 13px;
+    }
+
+    .log p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 21px;
+    }
+
+    .label {
+      display: block;
+      margin-top: 10px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .device-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .device-row:last-child {
+      border-bottom: 0;
+    }
+
+    .device-row div {
+      flex: 1;
+    }
+
+    .device-row strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .device-row span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    .device-btn {
+      width: 66px;
+      flex: 0 0 auto;
+    }
+
+    .device-btn.on {
+      border-color: var(--teal);
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      height: 76px;
+      padding: 7px 8px 9px;
+      border-top: 1px solid var(--line);
+      background: #fffdfb;
+    }
+
+    .nav button {
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #8b8790;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      background: var(--peach);
+      color: var(--coral);
+    }
+
+    .nav span {
+      display: block;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .nav small {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    @media (max-height: 720px) {
+      .phone {
+        min-height: 0;
+        height: calc(100vh - 16px);
+        border-radius: 18px;
+      }
+
+      .stage {
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" role="application" aria-label="小伴宠客户交互演示">
+      <header class="topbar">
+        <div class="title-row">
+          <div>
+            <h1>小伴宠</h1>
+            <p id="subtitle">Nini · 今天 · 经期</p>
+          </div>
+          <button class="pill-button" data-tab="reminders">提醒</button>
+        </div>
+        <div class="toast-line" id="message">小伴已准备好，今天也一起照顾你。</div>
+      </header>
+
+      <main>
+        <section class="screen active" id="screen-home"></section>
+        <section class="screen" id="screen-reminders"></section>
+        <section class="screen" id="screen-interact"></section>
+        <section class="screen" id="screen-profile"></section>
+      </main>
+
+      <nav class="nav" aria-label="底部导航">
+        <button class="active" data-tab="home"><span>首</span><small>首页</small></button>
+        <button data-tab="reminders"><span>铃</span><small>提醒</small></button>
+        <button data-tab="interact"><span>爪</span><small>互动</small></button>
+        <button data-tab="profile"><span>我</span><small>我的</small></button>
+      </nav>
+    </div>
+  </div>
+
+  <script>
+    const storageKey = "xiaobanchong-simulator-state";
+    const petSrc = "assets/pet-placeholder.png";
+    const stages = {
+      menstrual: { label: "经期", advice: "推荐：鸡胸肉 + 南瓜 + 小米粥" },
+      follicular: { label: "卵泡期", advice: "推荐：鸡蛋 + 牛油果 + 绿叶菜" },
+      ovulation: { label: "排卵期", advice: "推荐：鱼肉 + 彩椒 + 豆制品" },
+      luteal: { label: "黄体期", advice: "推荐：燕麦 + 香蕉 + 坚果" }
+    };
+    const defaultState = {
+      tab: "home",
+      settings: {
+        userName: "Nini",
+        petName: "小伴",
+        workTime: "10:00",
+        waterGoal: 6,
+        cycleStage: "menstrual",
+        watchReminder: true,
+        desktopPet: true
+      },
+      pet: {
+        mood: "心情很好",
+        careScore: 92,
+        waterCups: 2,
+        hunger: 42,
+        closeness: 68,
+        lastAction: "等你来摸摸"
+      },
+      reminders: [
+        { id: "work", type: "work", title: "上班提醒", detail: "工作日 · 每天", time: "10:00", done: false },
+        { id: "water", type: "water", title: "喝水", detail: "还差 4 杯", time: "09:30", done: false },
+        { id: "food", type: "food", title: "经期饮食", detail: "午餐：温热高蛋白", time: "12:10", done: false }
+      ],
+      notes: [
+        { id: "note-0", title: "晚上买药", detail: "备注：驱虫药 + 益生菌", createdAt: "今天 19:00", done: false }
+      ],
+      logs: [
+        { id: "log-0", action: "欢迎", message: "我会提醒你喝水、上班和照顾身体，也会帮你记小事。", createdAt: "刚刚" }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (error) {}
+      return structuredClone(defaultState);
+    }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function waterText() {
+      return `${Math.min(state.pet.waterCups, state.settings.waterGoal)}/${state.settings.waterGoal} 杯`;
+    }
+
+    function waterRemain() {
+      const remain = Math.max(0, state.settings.waterGoal - state.pet.waterCups);
+      return remain === 0 ? "今日已达标" : `还差 ${remain} 杯`;
+    }
+
+    function nowText() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `今天 ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function pushLog(action, message) {
+      state.logs.unshift({ id: `log-${Date.now()}`, action, message, createdAt: nowText() });
+      state.logs = state.logs.slice(0, 12);
+    }
+
+    function setMessage(message) {
+      document.querySelector("#message").textContent = message;
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      render();
+    }
+
+    function reminderTone(type) {
+      if (type === "work") return ["班", "var(--coral)", "var(--peach)"];
+      if (type === "water") return ["水", "var(--teal)", "var(--mint)"];
+      if (type === "food") return ["食", "var(--yellow)", "var(--cream)"];
+      return ["记", "var(--blue)", "var(--sky)"];
+    }
+
+    function nextReminder() {
+      return state.reminders.find((item) => !item.done) || state.reminders[0];
+    }
+
+    function completeReminder(id) {
+      const item = state.reminders.find((reminder) => reminder.id === id);
+      if (!item) return;
+      item.done = true;
+      if (item.type === "water") item.detail = waterText();
+      state.pet.careScore = clamp(state.pet.careScore + 3, 0, 100);
+      state.pet.mood = "被照顾得很好";
+      state.pet.lastAction = `${item.title} 已完成`;
+      pushLog("完成提醒", `${state.settings.petName} 已记录：${item.title}`);
+      saveState();
+      setMessage(`${item.title} 已完成。`);
+      render();
+    }
+
+    function drinkWater() {
+      state.pet.waterCups = clamp(state.pet.waterCups + 1, 0, state.settings.waterGoal);
+      state.pet.careScore = clamp(state.pet.careScore + 2, 0, 100);
+      state.pet.mood = state.pet.waterCups >= state.settings.waterGoal ? "喝水达标" : "心情很好";
+      state.pet.lastAction = `喝水 ${waterText()}`;
+      const water = state.reminders.find((item) => item.type === "water");
+      if (water) {
+        water.detail = waterRemain();
+        water.done = state.pet.waterCups >= state.settings.waterGoal;
+      }
+      const message = state.pet.waterCups >= state.settings.waterGoal ? "喝水目标完成。" : `已记录第 ${state.pet.waterCups} 杯水。`;
+      pushLog("喝水", message);
+      saveState();
+      setMessage(message);
+      render();
+    }
+
+    function interact(action) {
+      let message = "小伴回应了你。";
+      if (action === "喂食") {
+        state.pet.hunger = clamp(state.pet.hunger + 18, 0, 100);
+        state.pet.careScore = clamp(state.pet.careScore + 2, 0, 100);
+        state.pet.mood = "吃饱啦";
+        message = "小伴吃饱了，精神满满。";
+      } else if (action === "摸摸") {
+        state.pet.closeness = clamp(state.pet.closeness + 8, 0, 100);
+        state.pet.careScore = clamp(state.pet.careScore + 2, 0, 100);
+        state.pet.mood = "被摸摸很开心";
+        message = "小伴蹭了蹭你，亲密度上升。";
+      } else {
+        state.pet.closeness = clamp(state.pet.closeness + 4, 0, 100);
+        state.pet.mood = "认真听你说话";
+        message = "小伴说：我在，慢慢讲。";
+      }
+      state.pet.lastAction = action;
+      pushLog(action, message);
+      saveState();
+      setMessage(message);
+      render();
+    }
+
+    function addNote() {
+      const titleInput = document.querySelector("#note-title");
+      const detailInput = document.querySelector("#note-detail");
+      const title = titleInput.value.trim();
+      const detail = detailInput.value.trim();
+      if (!title) {
+        setMessage("先写下要记录的事情。");
+        return;
+      }
+      state.notes.unshift({
+        id: `note-${Date.now()}`,
+        title,
+        detail: detail || "未添加备注",
+        createdAt: nowText(),
+        done: false
+      });
+      state.pet.lastAction = "帮你记下一件事";
+      state.pet.careScore = clamp(state.pet.careScore + 1, 0, 100);
+      pushLog("记事", `${state.settings.petName} 已帮你记下：${title}`);
+      saveState();
+      setMessage("已记录。");
+      render();
+    }
+
+    function completeNote(id) {
+      const note = state.notes.find((item) => item.id === id);
+      if (!note) return;
+      note.done = true;
+      state.pet.lastAction = `${note.title} 已完成`;
+      state.pet.careScore = clamp(state.pet.careScore + 2, 0, 100);
+      pushLog("完成记录", `已完成：${note.title}`);
+      saveState();
+      setMessage(`${note.title} 已完成。`);
+      render();
+    }
+
+    function updateStage(stage) {
+      state.settings.cycleStage = stage;
+      const food = state.reminders.find((item) => item.type === "food");
+      if (food) food.detail = `${stages[stage].label} · 午餐：温热高蛋白`;
+      saveState();
+      setMessage(`已切换到${stages[stage].label}。`);
+      render();
+    }
+
+    function saveSettings() {
+      state.settings.userName = document.querySelector("#user-name").value.trim() || "Nini";
+      state.settings.petName = document.querySelector("#pet-name").value.trim() || "小伴";
+      state.settings.workTime = document.querySelector("#work-time").value.trim() || "10:00";
+      state.settings.waterGoal = clamp(Number(document.querySelector("#water-goal").value) || 6, 1, 12);
+      const work = state.reminders.find((item) => item.type === "work");
+      if (work) work.time = state.settings.workTime;
+      const water = state.reminders.find((item) => item.type === "water");
+      if (water) water.detail = waterRemain();
+      saveState();
+      setMessage("设置已保存。");
+      render();
+    }
+
+    function toggleDevice(key) {
+      state.settings[key] = !state.settings[key];
+      saveState();
+      setMessage(state.settings[key] ? "已开启跨端预留。" : "已关闭跨端预留。");
+      render();
+    }
+
+    function resetDay() {
+      state.pet.waterCups = 0;
+      state.pet.mood = "新的一天";
+      state.pet.lastAction = "今日状态已刷新";
+      state.reminders.forEach((item) => {
+        item.done = false;
+        if (item.type === "water") item.detail = "建议 6-8 杯";
+      });
+      saveState();
+      setMessage("今日状态已刷新。");
+      render();
+    }
+
+    function resetAll() {
+      state = structuredClone(defaultState);
+      localStorage.removeItem(storageKey);
+      setMessage("预览数据已重置。");
+      render();
+    }
+
+    function sectionHead(title, action = "") {
+      return `<div class="section-head"><h2>${title}</h2>${action ? `<span>${action}</span>` : ""}</div>`;
+    }
+
+    function mark(text, tone, bg) {
+      return `<div class="mark" style="color:${tone};background:${bg}">${text}</div>`;
+    }
+
+    function reminderRow(item) {
+      const [text, tone, bg] = reminderTone(item.type);
+      return `
+        <div class="row">
+          ${mark(text, tone, bg)}
+          <div class="row-text">
+            <strong>${item.time} ${item.title}</strong>
+            <span>${item.detail}</span>
+          </div>
+          <button class="done-btn" data-complete-reminder="${item.id}" ${item.done ? "disabled" : ""}>${item.done ? "已完成" : "完成"}</button>
+        </div>
+      `;
+    }
+
+    function noteRow(item) {
+      return `
+        <div class="row">
+          ${mark("记", "var(--teal)", "var(--mint)")}
+          <div class="row-text">
+            <strong>${item.done ? "已完成：" : "记录："}${item.title}</strong>
+            <span>${item.detail}</span>
+          </div>
+          <button class="done-btn" data-complete-note="${item.id}" ${item.done ? "disabled" : ""}>${item.done ? "完成" : "办好"}</button>
+        </div>
+      `;
+    }
+
+    function progress(value, tone) {
+      return `<div class="progress" style="--tone:${tone};--value:${clamp(value, 4, 100)}%"><i></i></div>`;
+    }
+
+    function actionTiles() {
+      return `
+        <div class="actions">
+          <button class="action feed" data-action="喂食"><strong>喂食</strong><span>加饱腹</span></button>
+          <button class="action pat" data-action="摸摸"><strong>摸摸</strong><span>加亲密</span></button>
+          <button class="action chat" data-action="聊天"><strong>聊天</strong><span>回应你</span></button>
+          <button class="action note" data-tab="home"><strong>记事</strong><span>马上记</span></button>
+        </div>
+      `;
+    }
+
+    function stageChips() {
+      return `
+        <div class="stage-grid">
+          ${Object.entries(stages).map(([key, value]) => `
+            <button class="stage-chip ${state.settings.cycleStage === key ? "active" : ""}" data-stage="${key}">${value.label}</button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const next = nextReminder();
+      const stage = stages[state.settings.cycleStage];
+      return `
+        <article class="card hero">
+          <div class="hero-main">
+            <div>
+              <div class="mood">${state.pet.mood}</div>
+              <div class="score">${state.pet.careScore}</div>
+              <div class="caption">今日照护分</div>
+              <div class="next">下次提醒：${next.time} ${next.title}</div>
+            </div>
+            <img class="pet" src="${petSrc}" alt="小伴宠占位形象">
+          </div>
+          <div class="small-stats">
+            <div class="small-stat"><span>心情</span><strong>${state.pet.lastAction}</strong></div>
+            <div class="small-stat"><span>亲密度</span><strong>${state.pet.closeness}%</strong></div>
+          </div>
+        </article>
+        ${actionTiles()}
+        <article class="card">
+          ${sectionHead("即将提醒", "查看全部")}
+          ${state.reminders.slice(0, 2).map(reminderRow).join("")}
+        </article>
+        <article class="card">
+          ${sectionHead("经期饮食", "查看建议")}
+          <div class="food-row">
+            ${mark("食", "var(--yellow)", "var(--cream)")}
+            <div class="row-text">
+              <strong>${stage.label} · 午餐：温热高蛋白</strong>
+              <span>${stage.advice}</span>
+            </div>
+            <div class="tag">推荐</div>
+          </div>
+        </article>
+        <article class="card">
+          ${sectionHead("待记录", "查看全部")}
+          <input class="field" id="note-title" placeholder="记录一件小事，例如：晚上买药">
+          <input class="field" id="note-detail" placeholder="备注，可不填">
+          <button class="primary" data-add-note>记录</button>
+          ${state.notes[0] ? noteRow(state.notes[0]) : "<p class='caption'>还没有记录。</p>"}
+        </article>
+      `;
+    }
+
+    function renderReminders() {
+      return `
+        <div class="metric-row">
+          <div class="metric"><span>照护分</span><strong style="color:var(--coral)">${state.pet.careScore}</strong></div>
+          <div class="metric"><span>喝水</span><strong style="color:var(--teal)">${waterText()}</strong></div>
+          <div class="metric"><span>完成</span><strong style="color:var(--blue)">${state.reminders.filter((item) => item.done).length}/${state.reminders.length}</strong></div>
+        </div>
+        <article class="card">
+          ${sectionHead("今日提醒", "全部")}
+          ${state.reminders.map(reminderRow).join("")}
+        </article>
+        <article class="card">
+          ${sectionHead("喝水进度", waterRemain())}
+          ${progress((state.pet.waterCups / state.settings.waterGoal) * 100, "var(--teal)")}
+          <button class="primary" data-drink-water>喝水 +1</button>
+        </article>
+        <article class="card">
+          ${sectionHead("经期饮食阶段", stages[state.settings.cycleStage].label)}
+          <p class="caption">${stages[state.settings.cycleStage].advice}</p>
+          ${stageChips()}
+        </article>
+      `;
+    }
+
+    function renderInteract() {
+      return `
+        <article class="card">
+          <div class="pet-status">
+            <img src="${petSrc}" alt="小伴宠占位形象">
+            <div>
+              <h2 style="margin:0;font-size:22px">${state.settings.petName}</h2>
+              <p class="caption">${state.pet.mood}</p>
+              <div class="barline"><div class="label"><span>饱腹感</span><strong>${state.pet.hunger}%</strong></div>${progress(state.pet.hunger, "var(--yellow)")}</div>
+              <div class="barline"><div class="label"><span>亲密度</span><strong>${state.pet.closeness}%</strong></div>${progress(state.pet.closeness, "var(--teal)")}</div>
+            </div>
+          </div>
+        </article>
+        ${actionTiles()}
+        <article class="card">
+          ${sectionHead("互动记录", "最近")}
+          ${state.logs.slice(0, 8).map((item) => `
+            <div class="log"><strong>${item.action} · ${item.createdAt}</strong><p>${item.message}</p></div>
+          `).join("")}
+        </article>
+      `;
+    }
+
+    function renderProfile() {
+      return `
+        <article class="card">
+          ${sectionHead("全部记录", `${state.notes.length} 条`)}
+          ${state.notes.length ? state.notes.slice(0, 12).map(noteRow).join("") : "<p class='caption'>还没有记录。</p>"}
+        </article>
+        <article class="card">
+          ${sectionHead("基础设置", "保存后生效")}
+          <label class="label" for="user-name">你的名字</label>
+          <input class="field" id="user-name" value="${state.settings.userName}">
+          <label class="label" for="pet-name">宠物昵称</label>
+          <input class="field" id="pet-name" value="${state.settings.petName}">
+          <label class="label" for="work-time">上班提醒时间</label>
+          <input class="field" id="work-time" value="${state.settings.workTime}">
+          <label class="label" for="water-goal">每日喝水目标</label>
+          <input class="field" id="water-goal" type="number" min="1" max="12" value="${state.settings.waterGoal}">
+          <label class="label">经期阶段</label>
+          ${stageChips()}
+          <button class="primary" style="background:var(--coral)" data-save-settings>保存设置</button>
+        </article>
+        <article class="card">
+          ${sectionHead("跨端预留", "手机 · 手表 · 电脑")}
+          <div class="device-row">
+            <div><strong>手表提醒</strong><span>用于喝水、上班、经期饮食的轻提醒</span></div>
+            <button class="device-btn ${state.settings.watchReminder ? "on" : ""}" data-toggle-device="watchReminder">${state.settings.watchReminder ? "已开" : "关闭"}</button>
+          </div>
+          <div class="device-row">
+            <div><strong>桌面悬浮宠物</strong><span>用于电脑端常驻陪伴和快捷记事</span></div>
+            <button class="device-btn ${state.settings.desktopPet ? "on" : ""}" data-toggle-device="desktopPet">${state.settings.desktopPet ? "已开" : "关闭"}</button>
+          </div>
+        </article>
+        <article class="card">
+          ${sectionHead("预览数据", "开发雏形")}
+          <button class="primary" style="background:#fffcf8;color:var(--ink);border:1px solid var(--line)" data-reset-day>刷新今日状态</button>
+          <button class="primary" style="background:#fffcf8;color:var(--coral);border:1px solid var(--line)" data-reset-all>重置全部数据</button>
+        </article>
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-tab]").forEach((node) => {
+        node.addEventListener("click", () => setTab(node.dataset.tab));
+      });
+      document.querySelectorAll("[data-action]").forEach((node) => {
+        node.addEventListener("click", () => interact(node.dataset.action));
+      });
+      document.querySelectorAll("[data-complete-reminder]").forEach((node) => {
+        node.addEventListener("click", () => completeReminder(node.dataset.completeReminder));
+      });
+      document.querySelectorAll("[data-complete-note]").forEach((node) => {
+        node.addEventListener("click", () => completeNote(node.dataset.completeNote));
+      });
+      document.querySelectorAll("[data-stage]").forEach((node) => {
+        node.addEventListener("click", () => updateStage(node.dataset.stage));
+      });
+      document.querySelector("[data-add-note]")?.addEventListener("click", addNote);
+      document.querySelector("[data-drink-water]")?.addEventListener("click", drinkWater);
+      document.querySelector("[data-save-settings]")?.addEventListener("click", saveSettings);
+      document.querySelector("[data-reset-day]")?.addEventListener("click", resetDay);
+      document.querySelector("[data-reset-all]")?.addEventListener("click", resetAll);
+      document.querySelectorAll("[data-toggle-device]").forEach((node) => {
+        node.addEventListener("click", () => toggleDevice(node.dataset.toggleDevice));
+      });
+    }
+
+    function render() {
+      document.querySelector("#subtitle").textContent = `${state.settings.userName} · 今天 · ${stages[state.settings.cycleStage].label}`;
+      document.querySelector("#screen-home").innerHTML = renderHome();
+      document.querySelector("#screen-reminders").innerHTML = renderReminders();
+      document.querySelector("#screen-interact").innerHTML = renderInteract();
+      document.querySelector("#screen-profile").innerHTML = renderProfile();
+      document.querySelectorAll(".screen").forEach((node) => node.classList.remove("active"));
+      document.querySelector(`#screen-${state.tab}`).classList.add("active");
+      document.querySelectorAll(".nav button").forEach((node) => {
+        node.classList.toggle("active", node.dataset.tab === state.tab);
+      });
+      bindEvents();
+    }
+
+    render();
+  </script>
+</body>
+</html>
